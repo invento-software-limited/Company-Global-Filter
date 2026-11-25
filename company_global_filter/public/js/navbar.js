@@ -338,8 +338,14 @@ company_global_filter.ui.SidebarCompanySwitcher = class {
 
 // Reload on the new company. A report or a list keeps its filters in the address bar
 // (?company=...), and a plain reload would reopen it on the company switched away from, so that
-// filter is moved to the new company first.
-function reload_on_company(company) {
+// filter is moved to the new company first. An open document the new company cannot see would
+// reload as a blank page, so its list opens instead.
+async function reload_on_company(company) {
+	const list = await list_if_form_hidden();
+	if (list) {
+		window.location.replace(list);
+		return;
+	}
 	const url = new URL(window.location.href);
 	let moved = false;
 	for (const key of ["company", "custom_company"]) {
@@ -352,6 +358,21 @@ function reload_on_company(company) {
 		window.location.replace(url.toString());
 	} else {
 		location.reload();
+	}
+}
+
+// The list's address when a saved document is open and the company just set hides it. The count
+// goes through the same company filter as opening the document (allowed companies, blank company,
+// ignored DocTypes), so a document the new company still sees reloads as before.
+async function list_if_form_hidden() {
+	const [view, doctype, name] = frappe.get_route() || [];
+	if (view !== "Form" || !doctype || !name) return null;
+	if (locals[doctype]?.[name]?.__islocal) return null;
+	try {
+		const count = await frappe.db.count(doctype, { filters: { name } });
+		return count ? null : `/app/${frappe.router.slug(doctype)}`;
+	} catch (e) {
+		return null;
 	}
 }
 

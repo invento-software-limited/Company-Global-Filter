@@ -33,7 +33,7 @@ class IntegrationTestGlobalCompanyFilterSetting(IntegrationTestCase):
 		# Ensure settings is enabled for tests
 		self.old_enabled = frappe.db.get_single_value("Global Company Filter Setting", "enabled")
 
-		frappe.db.set_value("Global Company Filter Setting", "Global Company Filter Setting", "enabled", 1)
+		frappe.db.set_single_value("Global Company Filter Setting", "enabled", 1)
 		frappe.db.commit()
 		# Remove Shangu from ignored list if it's there
 		self.ignored_doc = frappe.get_doc("Global Company Filter Setting")
@@ -47,7 +47,7 @@ class IntegrationTestGlobalCompanyFilterSetting(IntegrationTestCase):
 		# Clean up test user permissions
 		frappe.db.delete("User Permission", {"user": frappe.session.user, "allow": "Company", "for_value": "Shangu"})
 		# Restore old settings
-		frappe.db.set_value("Global Company Filter Setting", "Global Company Filter Setting", "enabled", self.old_enabled)
+		frappe.db.set_single_value("Global Company Filter Setting", "enabled", self.old_enabled)
 		# Restore ignored list
 		self.ignored_doc = frappe.get_doc("Global Company Filter Setting")
 		self.ignored_doc.table_adzt = []

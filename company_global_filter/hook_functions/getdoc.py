@@ -3,11 +3,11 @@ from frappe import _
 from frappe.desk.form.load import getdoc as frappe_getdoc
 
 from company_global_filter.hook_functions.global_company_filter import (
+	get_allowed_companies,
 	get_ignored_doctypes,
 	get_user_company,
 	is_filter_enabled,
 	treat_empty_company_as_global,
-	get_allowed_companies,
 )
 
 
@@ -41,6 +41,12 @@ def getdoc(
 
 		# Check if doctype has company or custom_company field
 		meta = frappe.get_meta(doctype)
+
+		# A Single (a settings page or a tool) is one record shared by every company. Its Company
+		# field is a setting or a filter the user picks, not the company the record belongs to.
+		if meta.issingle:
+			return frappe_getdoc(doctype, name)
+
 		has_company_field = meta.get_field("company") is not None
 		has_custom_company_field = meta.get_field("custom_company") is not None
 

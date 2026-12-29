@@ -368,6 +368,9 @@ async function list_if_form_hidden() {
 	const [view, doctype, name] = frappe.get_route() || [];
 	if (view !== "Form" || !doctype || !name) return null;
 	if (locals[doctype]?.[name]?.__islocal) return null;
+	// A Single (a settings page or a tool) is one record with no table to count in, and no company
+	// hides it: it reloads as it is.
+	if (frappe.get_meta(doctype)?.issingle) return null;
 	try {
 		const count = await frappe.db.count(doctype, { filters: { name } });
 		return count ? null : `/app/${frappe.router.slug(doctype)}`;
